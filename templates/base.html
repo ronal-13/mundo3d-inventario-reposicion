@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111c2d">
+    <title>{{ titulo }} · Mundo 3D</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    {% if vista != 'preparacion.html' %}<link rel="stylesheet" href="{{ url_for('static', filename='css/' ~ modulo ~ '.css') }}">{% endif %}
+</head>
+<body>
+    <aside class="sidebar">
+        <a class="brand" href="/">
+            <span class="brand-icon" aria-hidden="true">⬡</span>
+            <span><strong>Mundo 3D</strong><small>Inventario y reposición</small></span>
+        </a>
+        <nav aria-label="Menú principal">
+            {% for grupo in ('Almacén', 'Compras') %}
+            <p class="nav-section">{{ grupo }}</p>
+            {% for clave, (nombre, ruta, icono, area) in menu.items() if area == grupo %}
+            <a class="nav-link {{ 'active' if clave == modulo }}" href="{{ ruta }}"
+               {% if clave == modulo %}aria-current="page"{% endif %}>
+                <span class="nav-icon" aria-hidden="true">{{ icono }}</span>{{ nombre }}
+                {% if clave == 'pendientes' and pendientes %}<small class="nav-count">{{ pendientes }}</small>{% endif %}
+                {% if clave == 'reposicion' and por_reponer %}<small class="nav-count orange">{{ por_reponer }}</small>{% endif %}
+            </a>
+            {% endfor %}
+            {% endfor %}
+        </nav>
+        <div class="profile">
+            <span class="avatar" aria-hidden="true">{{ 'LP' if demo else 'M3' }}</span>
+            <span><strong>{{ 'Lucía Paredes' if demo else 'Mundo 3D' }}</strong><small>{{ 'Demostración · Almacén' if demo else 'Almacén' }}</small></span>
+        </div>
+    </aside>
+    <div class="workspace">
+        <header class="topbar">
+            <div class="breadcrumb"><span>{{ 'Productos' if titulo == 'Nuevo producto' else menu[modulo][3] }}</span><span aria-hidden="true">›</span><strong>{{ titulo }}</strong></div>
+            <form class="top-search" action="/productos">
+                <span aria-hidden="true">⌕</span><input name="q" placeholder="Buscar producto" aria-label="Buscar producto"><kbd>Ctrl K</kbd>
+            </form>
+            <a class="top-alert" href="/#requiere-accion" aria-label="Alertas de abastecimiento">♧{% if por_reponer %}<i></i>{% endif %}</a>
+        </header>
+        <main class="page" id="contenido">
+            {% include vista %}
+        </main>
+    </div>
+    <nav class="mobile-nav" aria-label="Menú móvil">
+        {% for clave in ('panel', 'productos', 'movimientos', 'pendientes', 'reporte') %}
+        {% set item = menu[clave] %}
+        <a class="{{ 'mobile-add' if clave == 'movimientos' }} {{ 'active' if clave == modulo }}" href="{{ item[1] }}"
+           {% if clave == modulo %}aria-current="page"{% endif %}>
+            <span aria-hidden="true">{{ '+' if clave == 'movimientos' else item[2] }}</span>{{ 'Pedidos' if clave == 'pendientes' else item[0] }}
+        </a>
+        {% endfor %}
+    </nav>
+    <script id="datos-vista" type="application/json">{{ datos | tojson }}</script>
+    <script type="module" src="{{ url_for('static', filename='js/base.js') }}"></script>
+    {% if script %}<script type="module" src="{{ url_for('static', filename='js/' ~ script) }}"></script>{% endif %}
+</body>
+</html>

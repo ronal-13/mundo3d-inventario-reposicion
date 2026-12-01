@@ -1,0 +1,29 @@
+<div class="page-head">
+    <div><h1>Nuevo producto</h1><p>Registra un artículo y su stock inicial. Los campos con * son obligatorios.</p></div>
+    <div class="actions"><a class="btn" href="/productos">Cancelar</a><button class="btn primary" form="alta">✓ Guardar producto</button></div>
+</div>
+<div class="error-banner" id="errores-alta" role="alert" hidden></div>
+<div class="new-layout">
+    <form class="card section-card product-form" id="alta" novalidate>
+        <h2>Datos del producto</h2>
+        <div class="field-grid">
+            <label>Código <em>*</em><input name="codigo" maxlength="40" placeholder="Ej. FIL-032" required><span class="field-error" data-error="codigo"></span></label>
+            <label>Categoría <em>*</em><select name="categoria" required><option value="">Selecciona una categoría</option>{% for categoria in datos.categorias %}<option>{{ categoria }}</option>{% endfor %}</select><span class="field-error" data-error="categoria"></span><small>Define dónde se clasifica el producto.</small></label>
+            <label class="wide">Nombre del producto <em>*</em><input name="nombre" maxlength="160" placeholder="Escribe el nombre del producto" required><span class="field-error" data-error="nombre"></span></label>
+        </div>
+        <h2 class="form-separator">Inventario inicial</h2>
+        <div class="field-grid three">
+            <label>Stock inicial <em>*</em><span class="unit-input"><input name="stock_inicial" value="0" type="number" min="0" step="1" required><span>uds</span></span><span class="field-error" data-error="stock_inicial"></span><small>Unidades que hay hoy en almacén.</small></label>
+            <label>Ventas promedio por mes<span class="unit-input"><input value="0" readonly><span>uds</span></span><small>Calculado a partir de las ventas registradas.</small></label>
+            <label>Meses de cobertura <em>*</em><span class="unit-input"><input name="meses_cobertura" value="2" type="number" min="0" step="any" required><span>meses</span></span><span class="field-error" data-error="meses_cobertura"></span><small>Cuántos meses de ventas quieres tener.</small></label>
+        </div>
+        <div class="form-actions"><button class="btn" name="accion" value="seguir">Guardar y agregar otro</button><button class="btn primary">✓ Guardar producto</button></div>
+        <p class="success" id="alta-exito" role="status" hidden></p>
+    </form>
+    <aside class="card section-card preview-card">
+        <h2>Así se verá en la lista</h2>
+        <div class="preview product-item"><span class="product-icon" id="vista-icono" aria-hidden="true">◉</span><span><strong id="vista-nombre">Sin nombre todavía</strong><small id="vista-codigo">Código · Categoría</small></span></div>
+        <h2>Reglas rápidas</h2>
+        <ul class="quick-rules"><li><span class="danger">ⓘ</span> El código es único</li><li><span class="success">✓</span> El stock inicial puede ser cero</li><li><span class="danger">ⓘ</span> Los campos con * son obligatorios</li></ul>
+    </aside>
+</div>

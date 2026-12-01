@@ -1,0 +1,46 @@
+<div class="page-head">
+    <div><h1 id="titulo-movimientos">Movimientos</h1><p>Registra lo que entra y lo que sale. El stock se actualiza al guardar.</p></div>
+    <div class="actions"><a class="btn" href="/movimientos/exportar">↓ Exportar</a></div>
+</div>
+<div class="movement-layout">
+    <form class="card section-card movement-form" id="registro-movimiento" novalidate>
+        <h2>Nuevo movimiento</h2>
+        <div class="segmented" role="group" aria-label="Tipo de movimiento">
+            <button type="button" data-tipo="entrada" aria-pressed="true"><span class="success">↓</span> Entrada</button>
+            <button type="button" data-tipo="salida" aria-pressed="false"><span class="orange-text">↑</span> Salida</button>
+        </div>
+        <label>Producto <em>*</em><select name="codigo_producto" required><option value="">Selecciona un producto</option>{% for p in datos.productos %}<option value="{{ p.codigo }}">{{ p.nombre }} · {{ p.codigo }}</option>{% endfor %}</select><small id="stock-disponible"></small><span class="field-error" data-error="codigo_producto"></span></label>
+        <label for="cantidad-movimiento">Cantidad <em>*</em></label>
+        <div class="quantity-line">
+            <button type="button" class="btn quantity-step" data-paso="-1" aria-label="Quitar una unidad">−</button>
+            <span class="unit-input"><input id="cantidad-movimiento" name="cantidad" min="1" step="1" type="number" inputmode="numeric" required><span>uds</span></span>
+            <button type="button" class="btn quantity-step" data-paso="1" aria-label="Agregar una unidad">+</button>
+            <button type="button" id="usar-stock" class="plain text-link" hidden></button>
+        </div>
+        <span class="field-error" data-error="cantidad"></span>
+        <label>Motivo <em>*</em><select name="motivo" required></select><span class="field-error" data-error="motivo"></span></label>
+        <label>Nota (opcional)<input name="nota" maxlength="400" placeholder="Ej. Pedido de cliente #2041"></label>
+        <label>Fecha <em>*</em><input name="fecha" type="date" value="{{ datos.hoy }}" max="{{ datos.hoy }}" required><span class="field-error" data-error="fecha"></span></label>
+        <div class="stock-preview"><span>Stock después de guardar</span><strong id="vista-saldo">—</strong></div>
+        <button class="btn primary save-movement" id="guardar-movimiento">Guardar entrada</button>
+        <p id="resultado-movimiento" role="status" hidden></p>
+    </form>
+    <section aria-label="Historial de movimientos">
+        <div class="filters movement-filters">
+            <div class="pills" role="group" aria-label="Filtrar movimientos">
+                {% for tipo, etiqueta in [('todos', 'Todos'), ('entrada', 'Entradas'), ('salida', 'Salidas')] %}
+                <button class="pill" type="button" aria-pressed="{{ 'true' if tipo == 'todos' else 'false' }}" data-historial="{{ tipo }}">{{ etiqueta }} <small></small></button>
+                {% endfor %}
+            </div>
+            <label><span class="sr-only">Período del historial</span><select id="periodo"><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="0">Todo el historial</option></select></label>
+        </div>
+        <div id="filtro-producto" class="active-filter" hidden></div>
+        <div class="card table-scroll">
+            <table class="data-table movement-table">
+                <thead><tr><th scope="col">Tipo</th><th scope="col">Producto</th><th scope="col">Cantidad</th><th scope="col">Motivo</th><th scope="col">Fecha</th></tr></thead>
+                <tbody id="filas-movimientos"></tbody>
+            </table>
+            <div class="empty" id="sin-movimientos" hidden>No hay movimientos para este filtro.</div>
+        </div>
+    </section>
+</div>

@@ -1,0 +1,22 @@
+<div class="page-head">
+    <div><h1>Productos</h1><p><span id="total-productos"></span> · Filtra, busca y revisa el nivel de cada uno.</p></div>
+    <div class="actions"><a class="btn" href="/productos/exportar">↓ Exportar</a><a class="btn primary" href="/productos/nuevo">＋ Nuevo producto</a></div>
+</div>
+<div class="filters">
+    <input id="busqueda" type="search" placeholder="Código, nombre o categoría" aria-label="Buscar por código, nombre o categoría">
+    <label>Categoría: <select id="categoria"><option value="">Todas</option></select></label>
+    <label>Estado: <select id="estado"><option value="">Todos</option></select></label>
+    <label>Ordenar: <select id="orden"><option value="urgencia">Más urgente</option><option value="nombre">Nombre</option><option value="stock">Stock físico</option></select></label>
+    <small id="cantidad-visible" aria-live="polite"></small>
+</div>
+<div class="card table-scroll">
+    <table class="data-table product-table">
+        <thead><tr><th scope="col">Producto</th><th scope="col">Categoría</th><th scope="col">Stock físico</th><th scope="col">En camino</th><th scope="col">Proyectado</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">Detalle</span></th></tr></thead>
+        <tbody id="filas-productos"></tbody>
+    </table>
+    <div class="empty" id="sin-productos" hidden></div>
+</div>
+<div class="pagination"><span id="pagina-actual"></span><div id="paginas" aria-label="Paginación"></div></div>
+<dialog class="drawer" id="detalle-producto" aria-labelledby="detalle-titulo">
+    <div id="contenido-detalle"></div>
+</dialog>

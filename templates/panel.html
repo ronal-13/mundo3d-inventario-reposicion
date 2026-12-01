@@ -1,0 +1,90 @@
+<div class="page-head panel-head">
+    <div>
+        <h1>{{ datos.saludo }}{{ ', Lucía' if demo }}</h1>
+        <p>{{ datos.fecha }} · Revisa lo que necesita tu atención hoy.</p>
+    </div>
+    <div class="actions">
+        <a class="btn" href="/productos/exportar">↓ Exportar</a>
+        <a class="btn primary" href="/movimientos">＋ Registrar movimiento</a>
+    </div>
+</div>
+<section class="stats" aria-label="Indicadores de inventario">
+    <a class="card stat" href="/productos">
+        <span><i class="stat-icon blue">◇</i> Productos activos</span>
+        <strong>{{ datos.productos }}</strong><small>Referencias registradas</small>
+    </a>
+    <a class="card stat" href="#requiere-accion">
+        <span><i class="stat-icon red">⟳</i> Por reponer</span>
+        <strong class="danger">{{ datos.reposicion }}</strong><small class="danger">{{ datos.sin_pedidos }} sin pedido en camino</small>
+    </a>
+    <a class="card stat" href="/pendientes">
+        <span><i class="stat-icon cyan">▤</i> Unidades en camino</span>
+        <strong>{{ datos.unidades }}</strong><small>{{ datos.pedidos }} pedidos abiertos</small>
+    </a>
+    <a class="card stat" href="/movimientos">
+        <span><i class="stat-icon green">⇄</i> Movimientos de hoy</span>
+        <strong>{{ datos.movimientos }}</strong><small>{{ datos.entradas }} entradas · {{ datos.salidas }} salidas</small>
+    </a>
+</section>
+<div class="panel-grid">
+    <section class="card section-card chart-card" aria-labelledby="grafica-titulo">
+        <header class="section-top">
+            <div><h2 id="grafica-titulo">Entradas y salidas</h2><p>Unidades por día · últimos 7 días</p></div>
+            <div class="legend"><span>Entradas</span><span>Salidas</span></div>
+        </header>
+        <div class="chart" role="list" aria-label="Unidades por día">
+            {% for dia in datos.grafica %}
+            <div class="chart-day" role="listitem" aria-label="{{ dia.fecha }}, {{ dia.entradas }} entradas y {{ dia.salidas }} salidas"
+                 title="{{ dia.fecha }} · Entradas: {{ dia.entradas }} · Salidas: {{ dia.salidas }}">
+                <div class="bars"><i style="height:{{ dia.alto_entradas }}%"></i><i style="height:{{ dia.alto_salidas }}%"></i></div>
+                <span>{{ dia.dia }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    <section class="card section-card">
+        <h2>Pedidos por llegar</h2>
+        <ul class="panel-list">
+            {% for pedido in datos.proximos %}
+            <li><div><strong>{{ pedido.nombre }}</strong><small>{{ pedido.numero }}</small></div><span class="{{ pedido.estilo }}">{{ pedido.etiqueta }}</span></li>
+            {% else %}
+            <li class="muted">No hay pedidos por llegar.</li>
+            {% endfor %}
+        </ul>
+    </section>
+</div>
+<section class="card section-card action-card" id="requiere-accion">
+    <header class="section-top">
+        <div><h2>Requiere acción</h2><p>Ordenado por días de cobertura de stock físico.</p></div>
+        <a class="text-link" href="/reposicion">Ir a Reposición</a>
+    </header>
+    <ul class="panel-list">
+        {% for producto in datos.requiere_accion %}
+        {% set tipo = {'En camino': 'cyan', 'Stock bajo': 'amber', 'Reponer': 'red'}.get(producto.estado, 'green') %}
+        <li class="action-row">
+            <a class="product-item" href="/productos?detalle={{ producto.codigo | urlencode }}">
+                <span class="product-icon {{ tipo }}" aria-hidden="true">{{ '◉' if producto.categoria == 'Filamentos' else '▣' if producto.categoria == 'Resinas' else '◆' }}</span>
+                <span><strong>{{ producto.nombre }}</strong><small>{{ producto.codigo }}</small></span>
+            </a>
+            <span class="coverage">Cobertura: {{ producto.dias_cobertura }} días
+                <span class="meter {{ tipo }}"><i style="width:{{ [producto.dias_cobertura * 4, 100] | min }}%"></i></span>
+            </span>
+            <span class="badge {{ tipo }}">{{ producto.estado }}</span>
+            <a class="text-link" href="/productos?detalle={{ producto.codigo | urlencode }}">Pedir {{ producto.unidades_para_pedir }} uds</a>
+        </li>
+        {% else %}
+        <li class="muted">No hay productos que requieran reposición.</li>
+        {% endfor %}
+    </ul>
+</section>
+{% if datos.recientes %}
+<section class="card section-card recent-card">
+    <header class="section-top"><h2>Movimientos recientes</h2><a class="text-link" href="/movimientos">Ver historial</a></header>
+    <ul class="panel-list">
+        {% for m in datos.recientes %}
+        <li><div><strong>{{ m.nombre }}</strong><small>{{ m.motivo }} · {{ m.fecha }}</small></div>
+            <span class="{{ 'success' if m.tipo == 'entrada' else 'danger' }}">{{ '+' if m.tipo == 'entrada' else '−' }}{{ m.cantidad }} uds</span></li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
