@@ -111,7 +111,14 @@ class PruebasPendientesWeb(TestCase):
         self.assertEqual(self.inventario.obtener_producto("PLA-01").stock_actual, 20)
         self.assertEqual(len(self.inventario.listar_movimientos()), 2)
 
-        self.assertEqual(self.cliente.get("/pendientes").status_code, 200)
+        respuesta_vista = self.cliente.get("/pendientes")
+        self.assertEqual(respuesta_vista.status_code, 200)
+        html = respuesta_vista.get_data(as_text=True)
+        self.assertIn("Pedidos pendientes de recepción", html)
+        self.assertIn("modal-recepcion", html)
+        self.assertIn("pendientes-recepcion.js", html)
+        self.assertNotIn("en preparación", html.lower())
+
         csv_resp = self.cliente.get("/pendientes/exportar")
         self.assertEqual(csv_resp.status_code, 200)
         self.assertIn("text/csv", csv_resp.content_type)

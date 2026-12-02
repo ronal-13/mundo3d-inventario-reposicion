@@ -9,7 +9,37 @@ const errorGeneral = document.querySelector('#error-general-recepcion');
 let pedidoActual = null;
 let productoActual = null;
 let callbackConfirmacion = null;
+let disparadorActual = null;
 let guardando = false;
+
+function esVisible(elemento) {
+    if (!elemento || elemento.hidden) return false;
+    if (elemento.closest('[hidden]')) return false;
+    const estilo = getComputedStyle(elemento);
+    if (estilo.display === 'none' || estilo.visibility === 'hidden') return false;
+    return elemento.getClientRects().length > 0;
+}
+
+function elementosEnfocables() {
+    if (!modal) return [];
+    const selectores = [
+        'button:not([disabled])',
+        '[href]',
+        'input:not([disabled]):not([type="hidden"])',
+        'select:not([disabled])',
+        'textarea:not([disabled])',
+        '[tabindex]:not([tabindex="-1"])',
+    ].join(',');
+    return Array.from(modal.querySelectorAll(selectores)).filter(esVisible);
+}
+
+function devolverFocoADisparador() {
+    const objetivo = disparadorActual;
+    disparadorActual = null;
+    if (objetivo && objetivo.isConnected && typeof objetivo.focus === 'function') {
+        requestAnimationFrame(() => objetivo.focus());
+    }
+}
 
 function codigoPedido(numero) {
     return 'PED-' + String(numero).padStart(4, '0');
@@ -71,8 +101,11 @@ function actualizarVistaPrevia() {
     return campos;
 }
 
-export async function abrirModalRecepcion(pedidoONumero, alConfirmar = null) {
+export async function abrirModalRecepcion(pedidoONumero, alConfirmar = null, disparador = null) {
     if (!modal || !form) return;
+
+    const activoPrevio = document.activeElement;
+    disparadorActual = disparador || (activoPrevio && !modal.contains(activoPrevio) ? activoPrevio : null);
 
     let pedido = typeof pedidoONumero === 'object' && pedidoONumero !== null
         ? pedidoONumero
@@ -87,7 +120,10 @@ export async function abrirModalRecepcion(pedidoONumero, alConfirmar = null) {
             pedido = buscarPedido(pedidoONumero);
         }
     }
-    if (!pedido) return;
+    if (!pedido) {
+        devolverFocoADisparador();
+        return;
+    }
 
     pedidoActual = pedido;
     productoActual = buscarProducto(pedido.codigo_producto);
@@ -127,6 +163,7 @@ export function cerrarModalRecepcion() {
     productoActual = null;
     if (form) erroresFormulario(form, {});
     if (errorGeneral) errorGeneral.hidden = true;
+    devolverFocoADisparador();
 }
 
 if (modal && form) {
@@ -138,7 +175,35 @@ if (modal && form) {
     });
 
     document.addEventListener('keydown', evento => {
-        if (evento.key === 'Escape' && !modal.hidden) cerrarModalRecepcion();
+        if (modal.hidden) return;
+
+        if (evento.key === 'Escape') {
+            evento.preventDefault();
+            cerrarModalRecepcion();
+            return;
+        }
+
+        if (evento.key === 'Tab') {
+            const focables = elementosEnfocables();
+            if (focables.length === 0) return;
+
+            const primero = focables[0];
+            const ultimo = focables[focables.length - 1];
+
+            if (!modal.contains(document.activeElement)) {
+                evento.preventDefault();
+                (evento.shiftKey ? ultimo : primero).focus();
+                return;
+            }
+
+            if (evento.shiftKey && document.activeElement === primero) {
+                evento.preventDefault();
+                ultimo.focus();
+            } else if (!evento.shiftKey && document.activeElement === ultimo) {
+                evento.preventDefault();
+                primero.focus();
+            }
+        }
     });
 
     document.querySelector('#usar-pendiente').addEventListener('click', () => {
@@ -224,6 +289,6 @@ if (modal && form) {
         const disparador = evento.target.closest('[data-recibir], [data-recibir-pedido]');
         if (!disparador) return;
         const numero = disparador.dataset.recibir || disparador.dataset.recibirPedido;
-        if (numero) abrirModalRecepcion(Number(numero));
+        if (numero) abrirModalRecepcion(Number(numero), null, disparador);
     });
 }
