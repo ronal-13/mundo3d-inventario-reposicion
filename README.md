@@ -42,7 +42,7 @@ Cada integrante prueba con su propio archivo SQLite. La carpeta `datos/` está e
 | **Panel** · `/` | Implementado. Indicadores, gráfica de siete días, pedidos por llegar y alertas. HU07 y HU08. | Ronal Eucebio Asencio Minaya |
 | **Productos** · `/productos` | Implementado. Alta, búsqueda, filtros, listado y panel lateral de detalle. HU01 y HU02. | Ronal Eucebio Asencio Minaya |
 | **Movimientos** · `/movimientos` | Implementado. Entradas, salidas, validación de saldo e historial. HU03. | Ronal Eucebio Asencio Minaya |
-| **[Pendientes](docs/pendientes.md)** · `/pendientes` | Vista y rutas web por completar. El backend ya registra pedidos y confirma recepciones. HU04 y HU05. | Alanis Kiara Barboza Villafuerte hace la lista y el alta. Alvaro Aaron Rojas Baca hace el modal, las rutas y las pruebas. |
+| **[Pendientes](docs/pendientes.md)** · `/pendientes` | Implementado. Alta, listado con filtros, tarjetas móviles y recepción parcial o completa. HU04 y HU05. | Alanis Kiara Barboza Villafuerte y Alvaro Aaron Rojas Baca |
 | **[Reposición](docs/reposicion.md)** · `/reposicion` | Vista y creación de pedidos en lote por completar. El backend ya calcula sugerencias. HU06 y HU07. | Jkarbith Karoll Jimmy Roman Lazo |
 | **[Reporte](docs/reporte.md)** · `/reporte` | Vista con filtros y totales por completar. El backend ya genera el consolidado. HU08. | Luis Aaron Sanchez Canales |
 

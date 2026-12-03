@@ -95,6 +95,10 @@ function actualizarVistaPrevia() {
     document.querySelector('#previa-fisico').textContent = `${formato(stockFisico)} → ${formato(nuevoFisico)} uds`;
     document.querySelector('#previa-pendiente').textContent = `${formato(pendiente)} → ${formato(nuevoPendiente)} uds`;
     document.querySelector('#previa-proyectado').textContent = `${formato(proyectado)} uds`;
+    const estadoPrevisto = document.querySelector('#previa-estado-pedido');
+    estadoPrevisto.textContent = aplicable
+        ? (nuevoPendiente === 0 ? 'Se marcará como recibido' : 'Seguirá pendiente')
+        : pedidoActual.estado;
 
     erroresFormulario(form, campos);
     botonConfirmar.disabled = guardando || !aplicable;

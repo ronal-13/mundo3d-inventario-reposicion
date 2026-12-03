@@ -1,11 +1,12 @@
 """Pruebas web y SQLite para el módulo de pedidos pendientes."""
 
+from datetime import timedelta
 from pathlib import Path
 from unittest import TestCase
 from uuid import uuid4
 
 from app import crear_app
-from inventario import Inventario
+from inventario import Inventario, ahora_local
 from repositorio import RepositorioSQLite
 
 
@@ -115,10 +116,49 @@ class PruebasPendientesWeb(TestCase):
         self.assertEqual(respuesta_vista.status_code, 200)
         html = respuesta_vista.get_data(as_text=True)
         self.assertIn("Pedidos pendientes de recepción", html)
-        self.assertIn("modal-recepcion", html)
-        self.assertIn("pendientes-recepcion.js", html)
-        self.assertNotIn("en preparación", html.lower())
+        self.assertIn('id="abrir-anotar-pedido"', html)
+        self.assertIn('id="form-anotar-pedido"', html)
+        self.assertIn('id="modal-recepcion"', html)
+        self.assertIn("/static/js/modulos/pendientes.js", html)
+        with self.cliente.get("/static/css/pendientes.css") as estilos:
+            self.assertEqual(estilos.status_code, 200)
 
         csv_resp = self.cliente.get("/pendientes/exportar")
         self.assertEqual(csv_resp.status_code, 200)
         self.assertIn("text/csv", csv_resp.content_type)
+
+    def test_listado_filtra_abiertos_retrasados_y_recibidos(self):
+        hoy = ahora_local().date()
+        self.inventario.registrar_producto("SKU", "Pieza de prueba", "Repuestos", 0, 2)
+        tarde = self.inventario.registrar_pedido_pendiente(
+            "SKU", 5, proveedor="Proveedor de prueba", llegada=hoy - timedelta(days=1),
+        )
+        en_camino = self.inventario.registrar_pedido_pendiente("SKU", 8, llegada=hoy)
+        completo = self.inventario.registrar_pedido_pendiente("SKU", 2)
+        self.inventario.recibir_pedido(tarde.numero, 3)
+        self.inventario.recibir_pedido(completo.numero, 2)
+
+        def vista(filtro=""):
+            return self.cliente.get("/pendientes" + filtro).get_data(as_text=True)
+
+        def fila(pedido):
+            return f'data-pedido="{pedido.numero}"'
+
+        abiertos = vista()
+        self.assertIn(fila(tarde), abiertos)
+        self.assertIn(fila(en_camino), abiertos)
+        self.assertNotIn(fila(completo), abiertos)
+        self.assertIn("2 pedidos abiertos · 10 unidades en camino", abiertos)
+        self.assertIn("Proveedor de prueba", abiertos)
+        self.assertIn('max="5" value="3"', abiertos)
+
+        retrasados = vista("?estado=retrasados")
+        self.assertIn(fila(tarde), retrasados)
+        self.assertNotIn(fila(en_camino), retrasados)
+        self.assertNotIn(fila(completo), retrasados)
+
+        recibidos = vista("?estado=recibidos")
+        self.assertIn(fila(completo), recibidos)
+        self.assertNotIn(fila(tarde), recibidos)
+        self.assertNotIn(fila(en_camino), recibidos)
+        self.assertNotIn("data-recibir=", recibidos)
