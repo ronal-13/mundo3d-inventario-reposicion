@@ -1,0 +1,63 @@
+<div class="page-head">
+    <div>
+        <h1 id="titulo-reposicion">Reposición</h1>
+        <p id="subtitulo-reposicion">Consulta del {{ datos.hoy }} · Sugerencias calculadas según ventas y cobertura.</p>
+    </div>
+    <div class="actions reposicion-actions">
+        <span class="sim-badge" id="etiqueta-simulacion" hidden>Simulación</span>
+        <label class="inline-control">
+            <span>Meses de cobertura</span>
+            <input id="cobertura-global" type="number" min="1" step="1" value="2" aria-label="Meses de cobertura">
+        </label>
+        <label class="inline-control toggle-control">
+            <input id="contar-en-camino" type="checkbox" checked>
+            <span>Contar pedidos en camino</span>
+        </label>
+        <a class="btn" href="/reposicion/exportar">↓ Exportar</a>
+        <button type="button" class="btn primary" id="crear-pedido-top" disabled>Crear pedido</button>
+    </div>
+</div>
+
+<section class="summary-grid" aria-label="Indicadores de reposición">
+    <article class="card metric-card">
+        <span>Productos a reponer</span>
+        <strong id="metric-productos">0</strong>
+    </article>
+    <article class="card metric-card">
+        <span>Unidades sugeridas</span>
+        <strong id="metric-unidades">0</strong>
+    </article>
+    <article class="card metric-card">
+        <span>Sin pedido en camino</span>
+        <strong id="metric-sin-camino">0</strong>
+    </article>
+</section>
+
+<p id="mensaje-reposicion" class="status-msg" role="status" hidden></p>
+
+<section class="card table-scroll" aria-label="Tabla de sugerencias de reposición">
+    <table class="data-table reposicion-table">
+        <thead>
+            <tr>
+                <th scope="col"><input type="checkbox" id="seleccionar-todos" aria-label="Seleccionar todos"></th>
+                <th scope="col">Producto</th>
+                <th scope="col">Almacén</th>
+                <th scope="col">En camino</th>
+                <th scope="col">Tendrás / Proyectado</th>
+                <th scope="col">Ventas / mes</th>
+                <th scope="col">Objetivo</th>
+                <th scope="col">Pedir</th>
+            </tr>
+        </thead>
+        <tbody id="filas-reposicion"></tbody>
+    </table>
+    <div class="empty" id="sin-reposicion" hidden>No hay productos con reposición sugerida.</div>
+</section>
+
+<div class="selection-bar card" id="barra-seleccion">
+    <div id="resumen-seleccion">0 productos y 0 unidades</div>
+    <div class="selection-actions">
+        <button type="button" class="btn" id="limpiar-seleccion" disabled>Limpiar</button>
+        <button type="button" class="btn primary" id="crear-pedido-bottom" disabled>Crear pedido</button>
+    </div>
+</div>
