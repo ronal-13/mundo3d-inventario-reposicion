@@ -1,0 +1,109 @@
+{% if vista == 'pendientes-recepcion.html' %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pendientes-recepcion.css') }}">
+<div class="page-head">
+    <div>
+        <h1>Pedidos pendientes de recepción</h1>
+        <p>{{ datos.pedidos_abiertos }} pedidos abiertos · {{ datos.unidades_en_camino }} unidades en camino</p>
+    </div>
+    <div class="actions"><a class="btn" href="/pendientes/exportar">↓ Exportar</a></div>
+</div>
+<div class="card table-scroll">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th scope="col">Pedido</th>
+                <th scope="col">Producto</th>
+                <th scope="col">Solicitadas</th>
+                <th scope="col">Recibidas</th>
+                <th scope="col">Pendientes</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in datos.pedidos %}
+            <tr>
+                <td>PED-{{ '%04d' % p.numero }}</td>
+                <td><strong>{{ p.nombre }}</strong> <small class="muted">{{ p.codigo_producto }}</small></td>
+                <td>{{ p.cantidad_total }} uds</td>
+                <td>{{ p.cantidad_recibida }} uds</td>
+                <td>{{ p.cantidad_pendiente }} uds</td>
+                <td>{{ p.estado }}</td>
+                <td>
+                    {% if p.cantidad_pendiente > 0 %}
+                    <button type="button" class="btn primary" data-recibir="{{ p.numero }}">Recibir</button>
+                    {% else %}
+                    <span class="muted">Completado</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<div class="modal-recepcion-fondo" id="modal-recepcion" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-recepcion" hidden>
+    <div class="card modal-recepcion-caja">
+        <div class="modal-recepcion-encabezado">
+            <div>
+                <h2 id="titulo-modal-recepcion">Confirmar recepción</h2>
+                <p class="muted" id="subtitulo-modal-recepcion"></p>
+            </div>
+            <button type="button" class="plain modal-cerrar" id="cerrar-modal-recepcion" aria-label="Cerrar ventana">✕</button>
+        </div>
+
+        <div class="recepcion-producto-caja" id="recepcion-producto"></div>
+
+        <div class="recepcion-resumen" aria-label="Avance del pedido">
+            <div>
+                <small class="muted">Solicitadas</small>
+                <strong id="recepcion-solicitadas">0 uds</strong>
+            </div>
+            <div>
+                <small class="muted">Recibidas</small>
+                <strong id="recepcion-recibidas">0 uds</strong>
+            </div>
+            <div>
+                <small class="muted">Faltan</small>
+                <strong id="recepcion-faltantes">0 uds</strong>
+            </div>
+        </div>
+
+        <form id="form-recepcion" novalidate>
+            <label for="cantidad-recepcion">Cantidad a recibir <em>*</em></label>
+            <div class="recepcion-cantidad-linea">
+                <button type="button" class="btn recepcion-paso" data-paso="-1" aria-label="Quitar una unidad">−</button>
+                <span class="unit-input">
+                    <input id="cantidad-recepcion" name="cantidad_recibida" type="number" min="1" step="1" inputmode="numeric" required>
+                    <span>uds</span>
+                </span>
+                <button type="button" class="btn recepcion-paso" data-paso="1" aria-label="Agregar una unidad">+</button>
+                <button type="button" class="plain text-link" id="usar-pendiente">Todo</button>
+            </div>
+            <span class="field-error" data-error="cantidad_recibida"></span>
+
+            <div class="recepcion-previa" aria-live="polite">
+                <div class="recepcion-previa-fila">
+                    <span>Stock físico en almacén</span>
+                    <strong id="previa-fisico">—</strong>
+                </div>
+                <div class="recepcion-previa-fila">
+                    <span>Saldo pendiente del pedido</span>
+                    <strong id="previa-pendiente">—</strong>
+                </div>
+                <div class="recepcion-previa-fila">
+                    <span>Stock proyectado del producto</span>
+                    <strong id="previa-proyectado">—</strong>
+                </div>
+            </div>
+
+            <p class="field-error" id="error-general-recepcion" role="alert" hidden></p>
+
+            <div class="modal-recepcion-acciones">
+                <button type="button" class="btn" id="cancelar-recepcion">Cancelar</button>
+                <button type="submit" class="btn primary" id="confirmar-recepcion-btn">Confirmar recepción</button>
+            </div>
+        </form>
+    </div>
+</div>
