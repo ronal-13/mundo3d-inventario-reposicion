@@ -1,9 +1,8 @@
 """Rutas web para pedidos pendientes y confirmación de recepciones."""
 
 from datetime import date
-from pathlib import Path
 
-from flask import Blueprint, current_app, jsonify
+from flask import Blueprint, jsonify, request
 
 from inventario import ahora_local
 from modelos import ErrorInventario
@@ -60,10 +59,20 @@ def armar_datos_pendientes():
 @bp.get("/pendientes")
 def pendientes():
     estado, datos = armar_datos_pendientes()
-    tiene_vista_lista = Path(current_app.root_path, "templates", "pendientes.html").is_file()
-    vista = "pendientes.html" if tiene_vista_lista else "pendientes-recepcion.html"
-    script = "modulos/pendientes.js" if tiene_vista_lista else "modulos/pendientes-recepcion.js"
-    return mostrar_vista("pendientes", vista, datos, script=script, estado=estado)
+    filtro = request.args.get("estado", "todos")
+    datos["filtro"] = filtro if filtro in ("todos", "retrasados", "recibidos") else "todos"
+    datos["pedidos"].sort(key=lambda p: (p["llegada"] is None, p["llegada"] or "", p["numero"]))
+
+    recibio = request.args.get("recibido", type=int)
+    anoto = request.args.get("anotado", type=int)
+    confirmacion = next((p for p in datos["pedidos"] if p["numero"] == (recibio or anoto)), None)
+    if confirmacion:
+        accion = "Recepción registrada" if recibio else "Pedido anotado"
+        datos["mensaje"] = f"{accion} en PED-{confirmacion['numero']:04d}."
+
+    return mostrar_vista(
+        "pendientes", "pendientes.html", datos, script="modulos/pendientes.js", estado=estado,
+    )
 
 
 @bp.get("/api/pedidos")

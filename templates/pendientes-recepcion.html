@@ -1,48 +1,3 @@
-{% if vista == 'pendientes-recepcion.html' %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/pendientes-recepcion.css') }}">
-<div class="page-head">
-    <div>
-        <h1>Pedidos pendientes de recepción</h1>
-        <p>{{ datos.pedidos_abiertos }} pedidos abiertos · {{ datos.unidades_en_camino }} unidades en camino</p>
-    </div>
-    <div class="actions"><a class="btn" href="/pendientes/exportar">↓ Exportar</a></div>
-</div>
-<div class="card table-scroll">
-    <table class="data-table">
-        <thead>
-            <tr>
-                <th scope="col">Pedido</th>
-                <th scope="col">Producto</th>
-                <th scope="col">Solicitadas</th>
-                <th scope="col">Recibidas</th>
-                <th scope="col">Pendientes</th>
-                <th scope="col">Estado</th>
-                <th scope="col">Acción</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for p in datos.pedidos %}
-            <tr>
-                <td>PED-{{ '%04d' % p.numero }}</td>
-                <td><strong>{{ p.nombre }}</strong> <small class="muted">{{ p.codigo_producto }}</small></td>
-                <td>{{ p.cantidad_total }} uds</td>
-                <td>{{ p.cantidad_recibida }} uds</td>
-                <td>{{ p.cantidad_pendiente }} uds</td>
-                <td>{{ p.estado }}</td>
-                <td>
-                    {% if p.cantidad_pendiente > 0 %}
-                    <button type="button" class="btn primary" data-recibir="{{ p.numero }}">Recibir</button>
-                    {% else %}
-                    <span class="muted">Completado</span>
-                    {% endif %}
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
-{% endif %}
-
 <div class="modal-recepcion-fondo" id="modal-recepcion" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-recepcion" hidden>
     <div class="card modal-recepcion-caja">
         <div class="modal-recepcion-encabezado">
@@ -95,6 +50,10 @@
                 <div class="recepcion-previa-fila">
                     <span>Stock proyectado del producto</span>
                     <strong id="previa-proyectado">—</strong>
+                </div>
+                <div class="recepcion-previa-fila">
+                    <span>El pedido</span>
+                    <strong id="previa-estado-pedido">—</strong>
                 </div>
             </div>
 
