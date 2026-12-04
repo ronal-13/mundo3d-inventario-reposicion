@@ -15,11 +15,13 @@ def _filas_a_reponer(filas):
 
 @bp.get("/reposicion")
 def reposicion():
-    estado = inventario_actual().estado_inventario()
+    consulta = ahora_local()
+    estado = inventario_actual().estado_inventario(consulta.date())
     filas, _, _ = estado
     datos = {
         "productos": filas,
-        "hoy": ahora_local().date().isoformat(),
+        "consulta": consulta.isoformat(timespec="minutes"),
+        "hora_consulta": consulta.strftime("%H:%M"),
     }
     return mostrar_vista(
         "reposicion", "reposicion.html", datos, script="modulos/reposicion.js", estado=estado,
