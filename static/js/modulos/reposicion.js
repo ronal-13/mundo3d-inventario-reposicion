@@ -1,11 +1,15 @@
-import { datos, el, formato, productoVisual } from '../base.js';
+import {datos, el, formato, guardar, productoVisual} from '../base.js';
 
-const oficiales = Array.isArray(datos.productos) ? datos.productos : [];
+const catalogo = Array.isArray(datos.productos) ? datos.productos : [];
+const oficiales = catalogo.filter(p => p.reposicion_sugerida > 0);
 const seleccionados = new Set();
 
 const inputCobertura = document.querySelector('#cobertura-global');
 const checkEnCamino = document.querySelector('#contar-en-camino');
 const badgeSimulacion = document.querySelector('#etiqueta-simulacion');
+const controlesSimulacion = document.querySelector('#controles-simulacion');
+const ayudaSimulacion = document.querySelector('#ayuda-simulacion');
+const btnVolverOficial = document.querySelector('#volver-a-cobertura-oficial');
 const metricProductos = document.querySelector('#metric-productos');
 const metricUnidades = document.querySelector('#metric-unidades');
 const metricSinCamino = document.querySelector('#metric-sin-camino');
@@ -21,18 +25,24 @@ const mensaje = document.querySelector('#mensaje-reposicion');
 let enviando = false;
 
 function esSimulacion() {
-    const cobertura = Number(inputCobertura.value || 2);
-    return cobertura !== 2 || !checkEnCamino.checked;
+    return inputCobertura.value !== '' || inputCobertura.validity.badInput || !checkEnCamino.checked;
+}
+
+function coberturaInvalida() {
+    return !inputCobertura.validity.valid
+        || (inputCobertura.value !== '' && !(inputCobertura.valueAsNumber > 0));
 }
 
 function filasActuales() {
     if (!esSimulacion()) {
         return oficiales;
     }
-    const cobertura = Math.max(1, Math.floor(Number(inputCobertura.value) || 2));
+    const coberturaGlobal = !coberturaInvalida() && inputCobertura.value !== ''
+        ? inputCobertura.valueAsNumber : null;
     const contarCamino = checkEnCamino.checked;
-    return oficiales
+    return catalogo
         .map((p) => {
+            const cobertura = coberturaGlobal ?? p.meses_cobertura;
             const enCamino = contarCamino ? p.unidades_pendientes : 0;
             const proyectado = p.stock_fisico + enCamino;
             const objetivo = p.promedio_mensual_ventas * cobertura;
@@ -63,6 +73,12 @@ function ocultarMensaje() {
 function actualizarBarra(filas) {
     const sim = esSimulacion();
     badgeSimulacion.hidden = !sim;
+    controlesSimulacion.hidden = !sim;
+    const invalida = coberturaInvalida();
+    inputCobertura.setAttribute('aria-invalid', String(invalida));
+    ayudaSimulacion.textContent = invalida
+        ? 'Ingresa un número de meses válido y mayor que cero.'
+        : 'La simulación no cambia el inventario. Vuelve a los valores oficiales para crear un pedido.';
 
     let totalProductos = 0;
     let totalUnidades = 0;
@@ -151,23 +167,12 @@ async function enviarPedido() {
     actualizarBarra(filasActuales());
 
     try {
-        const respuesta = await fetch('/api/reposicion/pedidos', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ items }),
-        });
-        const cuerpo = await respuesta.json();
-        if (!respuesta.ok) {
-            mostrarMensaje(cuerpo.error || 'No se pudo crear el pedido.', true);
-            enviando = false;
-            actualizarBarra(filasActuales());
-            return;
-        }
+        const cuerpo = await guardar('/api/reposicion/pedidos', {items});
         const numeros = (cuerpo.pedidos || []).map((p) => `PED-${String(p.numero).padStart(4, '0')}`).join(', ');
         mostrarMensaje(`Pedidos creados correctamente: ${numeros}. Actualizando vista...`, false);
         setTimeout(() => location.reload(), 600);
-    } catch {
-        mostrarMensaje('Error de conexión con el servidor local.', true);
+    } catch (error) {
+        mostrarMensaje(error instanceof TypeError ? 'Error de conexión con el servidor local.' : error.message, true);
         enviando = false;
         actualizarBarra(filasActuales());
     }
@@ -175,6 +180,12 @@ async function enviarPedido() {
 
 inputCobertura.addEventListener('input', renderizar);
 checkEnCamino.addEventListener('change', renderizar);
+btnVolverOficial.addEventListener('click', () => {
+    inputCobertura.value = '';
+    checkEnCamino.checked = true;
+    renderizar();
+    inputCobertura.focus();
+});
 
 checkTodos.addEventListener('change', () => {
     const filas = filasActuales();

@@ -1,8 +1,14 @@
-.reposicion-actions {
+.reposicion-actions,
+.reposicion-parametros {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.65rem;
+}
+
+.reposicion-controles {
+    margin-bottom: 1rem;
+    padding: 10px 14px;
 }
 
 .inline-control {
@@ -18,7 +24,7 @@
 }
 
 .inline-control input[type="number"] {
-    width: 3.5rem;
+    width: 7rem;
     padding: 0.2rem 0.35rem;
     border: 1px solid var(--border, #cbd5e1);
     border-radius: 0.4rem;
@@ -26,10 +32,45 @@
     text-align: center;
 }
 
+.ayuda-simulacion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .35rem 1rem;
+    margin-top: .5rem;
+    font-size: 13px;
+}
+
 .toggle-control {
     cursor: pointer;
     user-select: none;
 }
+
+.toggle-control input[type="checkbox"] {
+    display: grid;
+    align-items: center;
+    appearance: none;
+    width: 36px;
+    min-height: 0;
+    height: 20px;
+    margin: 0;
+    padding: 2px;
+    border-radius: 20px;
+    background: #647184;
+    cursor: pointer;
+    flex: none;
+}
+
+.toggle-control input[type="checkbox"]::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: white;
+}
+
+.toggle-control input[type="checkbox"]:checked { background: var(--blue); }
+.toggle-control input[type="checkbox"]:checked::before { justify-self: end; }
 
 .sim-badge {
     background: #fef3c7;
@@ -166,5 +207,11 @@
 
     .selection-actions .btn {
         flex: 1;
+    }
+}
+
+@media (max-width: 720px) {
+    .selection-bar {
+        bottom: calc(60px + env(safe-area-inset-bottom));
     }
 }

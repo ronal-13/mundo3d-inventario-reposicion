@@ -4,19 +4,29 @@
         <p id="subtitulo-reposicion">Consulta del {{ datos.hoy }} · Sugerencias calculadas según ventas y cobertura.</p>
     </div>
     <div class="actions reposicion-actions">
+        <a class="btn" href="/reposicion/exportar">↓ Exportar</a>
+        <button type="button" class="btn primary" id="crear-pedido-top" disabled>Crear pedido</button>
+    </div>
+</div>
+
+<section class="card reposicion-controles" aria-label="Parámetros de reposición">
+    <div class="reposicion-parametros">
         <span class="sim-badge" id="etiqueta-simulacion" hidden>Simulación</span>
         <label class="inline-control">
             <span>Meses de cobertura</span>
-            <input id="cobertura-global" type="number" min="1" step="1" value="2" aria-label="Meses de cobertura">
+            <input id="cobertura-global" type="number" min="0" max="9007199254740991" step="any"
+                   placeholder="Por producto" aria-describedby="ayuda-simulacion">
         </label>
         <label class="inline-control toggle-control">
             <input id="contar-en-camino" type="checkbox" checked>
             <span>Contar pedidos en camino</span>
         </label>
-        <a class="btn" href="/reposicion/exportar">↓ Exportar</a>
-        <button type="button" class="btn primary" id="crear-pedido-top" disabled>Crear pedido</button>
     </div>
-</div>
+    <div id="controles-simulacion" class="ayuda-simulacion" hidden>
+        <p class="muted" id="ayuda-simulacion"></p>
+        <button type="button" class="plain text-link" id="volver-a-cobertura-oficial">Volver a valores oficiales</button>
+    </div>
+</section>
 
 <section class="summary-grid" aria-label="Indicadores de reposición">
     <article class="card metric-card">

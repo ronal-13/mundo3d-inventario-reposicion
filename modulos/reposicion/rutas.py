@@ -18,7 +18,7 @@ def reposicion():
     estado = inventario_actual().estado_inventario()
     filas, _, _ = estado
     datos = {
-        "productos": _filas_a_reponer(filas),
+        "productos": filas,
         "hoy": ahora_local().date().isoformat(),
     }
     return mostrar_vista(

@@ -43,7 +43,7 @@ Cada integrante prueba con su propio archivo SQLite. La carpeta `datos/` está e
 | **Productos** · `/productos` | Implementado. Alta, búsqueda, filtros, listado y panel lateral de detalle. HU01 y HU02. | Ronal Eucebio Asencio Minaya |
 | **Movimientos** · `/movimientos` | Implementado. Entradas, salidas, validación de saldo e historial. HU03. | Ronal Eucebio Asencio Minaya |
 | **[Pendientes](docs/pendientes.md)** · `/pendientes` | Implementado. Alta, listado con filtros, tarjetas móviles y recepción parcial o completa. HU04 y HU05. | Alanis Kiara Barboza Villafuerte y Alvaro Aaron Rojas Baca |
-| **[Reposición](docs/reposicion.md)** · `/reposicion` | Vista y creación de pedidos en lote por completar. El backend ya calcula sugerencias. HU06 y HU07. | Jkarbith Karoll Jimmy Roman Lazo |
+| **[Reposición](docs/reposicion.md)** · `/reposicion` | Implementado. Sugerencias, simulación de cobertura y creación de pedidos en lote que aparecen en Pendientes. HU06 y HU07. | Jkarbith Karoll Jimmy Roman Lazo |
 | **[Reporte](docs/reporte.md)** · `/reporte` | Vista con filtros y totales por completar. El backend ya genera el consolidado. HU08. | Luis Aaron Sanchez Canales |
 
 ## Estructura del código
