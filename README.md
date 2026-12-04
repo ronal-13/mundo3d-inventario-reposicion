@@ -4,36 +4,40 @@ Aplicación local para registrar productos, entradas, salidas y pedidos, y calcu
 
 ## Ejecutar el proyecto
 
-Abre PowerShell en la carpeta que contiene `main.py`. El proyecto está probado con Python 3.13.
+Abre PowerShell en la carpeta que contiene `main.py`. Si estás en otra ubicación, usa `cd "ruta\al\proyecto"` con la ruta de tu copia. El proyecto está probado con Python 3.13.
 
-1. Instala las dependencias.
+Instala las dependencias y arranca la demo:
 
-   ```powershell
-   python -m pip install -r requirements.txt
-   ```
+```powershell
+python -m pip install -r requirements.txt
+python main.py --demo
+```
 
-2. Ejecuta las pruebas disponibles.
+Abre [http://127.0.0.1:8000](http://127.0.0.1:8000). Para detener el servidor, pulsa `Ctrl+C`. Si quieres ejecutar las pruebas mientras el servidor está abierto, usa otra terminal en la misma carpeta:
 
-   ```powershell
-   python -B -m unittest -v
-   ```
+```powershell
+python -B -m unittest -v
+```
 
-3. Arranca la demo y abre [http://127.0.0.1:8000](http://127.0.0.1:8000). Para detener el servidor, usa `Ctrl+C`.
+### Archivos SQLite y modos de arranque
 
-   ```powershell
-   python main.py --demo
-   ```
+Al arrancar, la aplicación crea el archivo SQLite si hace falta y aplica [`schema.sql`](schema.sql) para crear las tablas. La extensión `.sqlite3` identifica un archivo de base de datos SQLite, igual que `.db`.
 
-Flask crea las tablas al arrancar. La demo carga productos, movimientos y pedidos ficticios si la base está vacía. Volver a abrir el mismo archivo conserva los cambios.
-
-| Uso | Comando | Base SQLite |
+| Uso | Comando | Archivo que crea o reutiliza |
 |---|---|---|
-| Demo compartida como punto de partida | `python main.py --demo` | `datos/demo.sqlite3` |
-| Base de trabajo, inicialmente vacía | `python main.py` | `datos/inventario.sqlite3` |
-| Demo aislada para desarrollar un módulo | `python main.py --demo --db datos/prueba-pendientes.sqlite3 --puerto 8001` | Archivo indicado en `--db`. En este ejemplo, abre `http://127.0.0.1:8001`. |
-| Menú por consola | `python main.py --consola` | `datos/inventario.sqlite3` |
+| Demo con datos de ejemplo | `python main.py --demo` | `datos/demo.sqlite3`. Carga productos, movimientos y pedidos de ejemplo si la base está vacía. |
+| Inventario de trabajo | `python main.py` | `datos/inventario.sqlite3`. Empieza vacío si el archivo se crea por primera vez. |
+| Demo separada | `python main.py --demo --db datos/mi-prueba.sqlite3` | `datos/mi-prueba.sqlite3`. Usa un nombre nuevo para partir de los datos originales de la demo. |
+| Demo separada en otro puerto | `python main.py --demo --db datos/prueba-pendientes.sqlite3 --puerto 8001` | `datos/prueba-pendientes.sqlite3`. Abre [http://127.0.0.1:8001](http://127.0.0.1:8001). |
+| Menú por consola | `python main.py --consola` | `datos/inventario.sqlite3`, el mismo archivo del inventario de trabajo. |
 
-Cada integrante prueba con su propio archivo SQLite. La carpeta `datos/` está en [`.gitignore`](.gitignore).
+**La demo también guarda los cambios.** Los productos, movimientos y pedidos que registres quedan en el archivo SQLite seleccionado. Si cierras la aplicación y vuelves a abrir el mismo archivo, recuperas los datos guardados. Cada integrante puede usar un archivo propio para sus pruebas. La carpeta `datos/` se guarda localmente y está excluida de Git. [Ver `.gitignore`](.gitignore)
+
+Para listar las bases SQLite que ya se han creado, ejecuta este comando desde la carpeta del proyecto:
+
+```powershell
+Get-ChildItem .\datos\*.sqlite3
+```
 
 ## Módulos y responsables
 
