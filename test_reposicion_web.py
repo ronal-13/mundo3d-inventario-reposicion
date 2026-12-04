@@ -36,7 +36,7 @@ class TestReposicionWeb(unittest.TestCase):
         self.assertEqual(sum(f["unidades_para_pedir"] for f in sugeridos), 75)
         self.assertEqual(sum(f["unidades_pendientes"] == 0 for f in sugeridos), 5)
         self.assertIn("IMP-001", {f["codigo"] for f in catalogo if f["reposicion_sugerida"] == 0})
-        self.assertIn(b"en preparaci", self.client.get("/reporte").data.lower())
+        self.assertIn(b"en camino", self.client.get("/reporte").data.lower())
 
     def test_lote_valido_crea_pedidos_y_actualiza_proyectado(self):
         inv = self.app.extensions["inventario"]
