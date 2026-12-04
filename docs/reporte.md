@@ -19,6 +19,8 @@ Usa el dato de consulta en horario de Lima con `ahora_local().date()`. Si la pri
 
 Para las cuatro tarjetas del encabezado, calcula las sumas sobre **todas** las filas. El pie de tabla suma las **filas visibles**. Si hay paginación, identifica los totales de la página y exporta todas las coincidencias filtradas. Los filtros afectan la tabla, el pie y la exportación. Una consulta sin resultados muestra un estado vacío y totales visibles en cero.
 
+La vista y el CSV reciben los mismos parámetros `categoria` y `estado` y aplican el filtro en Python. La comparación ignora mayúsculas y minúsculas. La impresión conserva estos parámetros como texto junto a la fecha de consulta.
+
 ## SQLite y métricas
 
 Reporte lee desde el servicio compartido. `productos.stock_actual` aporta el físico, `pedidos.cantidad_pendiente` aporta tránsito, y `movimientos` alimenta las ventas promedio. La vista puede contrastar el físico, el tránsito y el proyectado con esta consulta de solo lectura:
