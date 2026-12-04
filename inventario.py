@@ -162,16 +162,14 @@ class Inventario:
             "dias_cobertura": dias, "estado": estado,
         }
 
-    def estado_inventario(self, fecha_referencia=None, *, historial=False, desde=None):
-        """Lee cálculos, pedidos e historial opcional dentro de la misma instantánea."""
+    def _estado_en_sesion(self, sesion, fecha_referencia=None, *, historial=False, desde=None):
         referencia = fecha_referencia or ahora_local().date()
         fin = referencia.replace(day=1)
         inicio = self.primer_dia_hace_tres_meses(fin)
-        with self.repositorio.transaccion() as sesion:
-            productos = sesion.listar_productos()
-            pedidos = sesion.listar_pedidos()
-            ventas = sesion.listar_movimientos(inicio, fin)
-            movimientos = sesion.listar_movimientos(desde) if historial else []
+        productos = sesion.listar_productos()
+        pedidos = sesion.listar_pedidos()
+        ventas = sesion.listar_movimientos(inicio, fin)
+        movimientos = sesion.listar_movimientos(desde) if historial else []
         por_pedir, vendidos = Counter(), Counter()
         for pedido in pedidos:
             por_pedir[pedido.codigo_producto] += pedido.cantidad_pendiente
@@ -183,6 +181,54 @@ class Inventario:
             for p in productos
         ]
         return filas, pedidos, movimientos
+
+    def estado_inventario(self, fecha_referencia=None, *, historial=False, desde=None):
+        with self.repositorio.transaccion() as sesion:
+            return self._estado_en_sesion(sesion, fecha_referencia, historial=historial, desde=desde)
+
+    def registrar_pedidos_pendientes_lote(self, items, fecha_referencia=None):
+        """Valida las sugerencias vigentes y guarda el lote como una sola operación."""
+        if not isinstance(items, list) or not items:
+            raise ErrorInventario("Selecciona al menos un producto para crear el pedido.", "items")
+
+        vistos = set()
+        normalizados = []
+        for idx, item in enumerate(items):
+            if not isinstance(item, dict):
+                raise ErrorInventario(f"La fila {idx + 1} no tiene un formato válido.", "items")
+            codigo = item.get("codigo_producto")
+            if not isinstance(codigo, str) or not codigo.strip():
+                raise ErrorInventario(f"Falta el código de producto en la fila {idx + 1}.", "codigo_producto")
+            codigo = codigo.strip()
+            if codigo in vistos:
+                raise ErrorInventario(f"El producto {codigo} está repetido en el lote.", "codigo_producto")
+            vistos.add(codigo)
+
+            cantidad = item.get("cantidad")
+            if type(cantidad) is not int or cantidad <= 0:
+                raise ErrorInventario(f"La cantidad para {codigo} debe ser un entero mayor que cero.", "cantidad")
+            normalizados.append((codigo, cantidad))
+
+        with self.repositorio.transaccion(escritura=True) as sesion:
+            filas, _, _ = self._estado_en_sesion(sesion, fecha_referencia)
+            sugerencias = {fila["codigo"]: fila for fila in filas}
+            pedidos = []
+            for codigo, cantidad in normalizados:
+                fila = sugerencias.get(codigo)
+                if fila is None:
+                    raise ErrorInventario(f"No existe un producto con el código {codigo}.", "codigo_producto")
+                max_permitido = fila["unidades_para_pedir"]
+                if max_permitido <= 0:
+                    raise ErrorInventario(f"El producto {codigo} ya no requiere reposición.", "cantidad")
+                if cantidad > max_permitido:
+                    raise ErrorInventario(
+                        f"La cantidad para {codigo} ({cantidad}) excede la sugerencia vigente ({max_permitido}).",
+                        "cantidad",
+                    )
+                pedidos.append(PedidoPendiente(None, codigo, cantidad))
+            for pedido in pedidos:
+                sesion.insertar_pedido(pedido)
+            return pedidos
 
     def calcular_reposicion(self, codigo_producto, fecha_referencia=None):
         for fila in self.reporte_consolidado(fecha_referencia):

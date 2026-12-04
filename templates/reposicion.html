@@ -1,0 +1,104 @@
+<div class="page-head reposicion-encabezado">
+    <div>
+        <h1 id="titulo-reposicion">Reposición</h1>
+        <p id="subtitulo-reposicion">Cuánto conviene pedir según tus ventas y los meses de stock que quieres tener.</p>
+    </div>
+    <div class="actions reposicion-actions">
+        <a class="btn" href="/reposicion/exportar">↓ Exportar</a>
+        <button type="button" class="btn primary" id="crear-pedido-top" disabled>
+            <span aria-hidden="true">＋</span> <span id="texto-crear-pedido">Crear pedido</span>
+        </button>
+    </div>
+</div>
+
+<section class="card reposicion-controles" aria-label="Parámetros de reposición">
+    <div class="reposicion-parametros">
+        <div class="cobertura-control">
+            <div>
+                <label class="control-titulo" for="cobertura-global">Meses de cobertura</label>
+                <small class="control-nota">Cuánto stock quieres tener</small>
+            </div>
+            <div class="cobertura-stepper">
+                <button type="button" id="restar-cobertura" data-paso-cobertura="-1" aria-label="Reducir cobertura un mes">−</button>
+                <div class="cobertura-valor">
+                    <input id="cobertura-global" type="number" min="0" max="9007199254740991" step="any"
+                           placeholder="Por producto" aria-describedby="ayuda-simulacion">
+                    <span id="unidad-cobertura" aria-hidden="true" hidden>meses</span>
+                </div>
+                <button type="button" id="sumar-cobertura" data-paso-cobertura="1" aria-label="Aumentar cobertura un mes">+</button>
+            </div>
+        </div>
+        <label class="inline-control toggle-control">
+            <input id="contar-en-camino" type="checkbox" checked>
+            <span><span class="control-titulo">Contar pedidos en camino</span><small class="control-nota">No pidas lo que ya viene</small></span>
+        </label>
+        <span class="sim-badge" id="etiqueta-simulacion" hidden>Simulación</span>
+        <div class="reposicion-actualizado">
+            <small class="control-nota">Datos actualizados</small>
+            <time datetime="{{ datos.consulta }}">Hoy · {{ datos.hora_consulta }}</time>
+        </div>
+    </div>
+    <div id="controles-simulacion" class="ayuda-simulacion" hidden>
+        <p class="muted" id="ayuda-simulacion"></p>
+        <button type="button" class="plain text-link" id="volver-a-cobertura-oficial">Volver a valores oficiales</button>
+    </div>
+</section>
+
+<section class="summary-grid" aria-label="Indicadores de reposición">
+    <article class="card metric-card">
+        <span>Productos a reponer</span>
+        <strong id="metric-productos">0</strong>
+    </article>
+    <article class="card metric-card metric-sugeridas">
+        <span>Unidades sugeridas</span>
+        <strong id="metric-unidades">0</strong>
+    </article>
+    <article class="card metric-card metric-sin-pedido">
+        <span>Sin pedido en camino</span>
+        <strong id="metric-sin-camino">0</strong>
+    </article>
+</section>
+
+<p id="mensaje-reposicion" class="status-msg" role="status" hidden></p>
+
+<section class="card table-scroll" aria-label="Tabla de sugerencias de reposición">
+    <table class="data-table reposicion-table">
+        <colgroup>
+            <col class="col-seleccion">
+            <col>
+            <col class="col-almacen">
+            <col class="col-en-camino">
+            <col class="col-proyectado">
+            <col class="col-ventas">
+            <col class="col-objetivo">
+            <col class="col-pedir">
+        </colgroup>
+        <thead>
+            <tr>
+                <th scope="col" class="col-seleccion"><input type="checkbox" id="seleccionar-todos" aria-label="Seleccionar todos"></th>
+                <th scope="col">Producto</th>
+                <th scope="col" class="num">Almacén</th>
+                <th scope="col" class="num">En camino</th>
+                <th scope="col" class="num" title="Stock proyectado">Tendrás</th>
+                <th scope="col" class="num">Ventas/mes</th>
+                <th scope="col" class="num">Objetivo</th>
+                <th scope="col" class="col-pedir">Pedir</th>
+            </tr>
+        </thead>
+        <tbody id="filas-reposicion"></tbody>
+    </table>
+    <div class="empty" id="sin-reposicion" hidden>No hay productos con reposición sugerida.</div>
+</section>
+
+<div class="selection-bar card" id="barra-seleccion">
+    <div class="resumen-seleccion" id="resumen-seleccion" aria-live="polite">
+        <span class="seleccion-cantidad" id="seleccion-cantidad">0</span>
+        <span id="seleccion-detalle">productos seleccionados · 0 unidades en total</span>
+    </div>
+    <div class="selection-actions">
+        <button type="button" class="plain text-link" id="limpiar-seleccion" disabled>Limpiar</button>
+        <button type="button" class="btn primary" id="crear-pedido-bottom" disabled>
+            <span aria-hidden="true">✓</span> Crear pedido
+        </button>
+    </div>
+</div>
