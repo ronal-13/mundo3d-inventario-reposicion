@@ -1,0 +1,72 @@
+@import url("./pendientes-recepcion.css");
+
+.pendientes-movil { display: none; }
+
+.pendientes-aviso {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    margin-bottom: 16px;
+    padding: 10px 14px;
+    border-radius: 9px;
+    background: #e2f2fa;
+    color: #225e75;
+    font-size: 13px;
+}
+
+.pendientes-aviso span { font-weight: 700; }
+.pendientes-confirmacion { background: #dff4ea; color: var(--success); }
+.pendientes-filtros { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+.pendientes-filtros .btn { min-height: 34px; border-radius: 30px; padding: 5px 12px; }
+.pendientes-filtros [aria-current="page"] { color: white; background: var(--nav); border-color: var(--nav); }
+.pendientes-filtros span { font-variant-numeric: tabular-nums; }
+
+#tabla-pedidos table { min-width: 680px; }
+#tabla-pedidos td:first-child { width: 43%; }
+#tabla-pedidos td:nth-child(2) { width: 25%; }
+#tabla-pedidos td:nth-last-child(-n+3) { white-space: nowrap; }
+#tabla-pedidos .btn { min-height: 35px; }
+.pedido-avance { display: grid; gap: 4px; }
+.pedido-avance small { color: var(--muted); }
+.pedido-avance progress {
+    width: 100%;
+    height: 6px;
+    border: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--line);
+    color: var(--blue);
+}
+.pedido-avance progress.red { color: var(--danger); }
+.pedido-avance progress.green { color: var(--success); }
+.pedido-avance progress::-webkit-progress-bar { background: var(--line); }
+.pedido-avance progress::-webkit-progress-value { background: currentColor; }
+.pedido-avance progress::-moz-progress-bar { background: currentColor; }
+
+.anotar-pedido-modal {
+    width: min(460px, calc(100% - 28px));
+    max-height: calc(100dvh - 28px);
+    padding: 20px;
+    color: var(--text);
+    box-shadow: 0 18px 42px #111c2d38;
+}
+.anotar-pedido-modal::backdrop { background: #111c2d85; }
+.anotar-pedido-campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.anotar-pedido-campos label { min-width: 0; }
+.anotar-pedido-campos input { min-width: 0; }
+.pedido-campo-completo { grid-column: 1 / -1; }
+
+@media (max-width: 720px) {
+    .pendientes-escritorio { display: none; }
+    .pendientes-movil { display: inline; }
+    .pendientes-encabezado { margin-bottom: 12px; }
+    .pendientes-encabezado .actions { gap: 7px; }
+    .pendientes-aviso { margin-bottom: 12px; padding: 9px 11px; }
+    .pendientes-tarjetas { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+    .pendientes-tarjeta { display: grid; gap: 8px; padding: 12px; }
+    .pendientes-tarjeta-cabecera { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; }
+    .pendientes-tarjeta .product-item { overflow-wrap: anywhere; }
+    .pendientes-tarjeta > .btn { width: 100%; }
+    .pendientes-tarjeta-fecha { color: var(--muted); }
+    .anotar-pedido-modal { padding: 16px; }
+}

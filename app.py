@@ -7,6 +7,7 @@ from modelos import ErrorInventario
 from modulos import mostrar_vista
 from modulos.movimientos.rutas import bp as movimientos
 from modulos.panel.rutas import bp as panel
+from modulos.pendientes.rutas import bp as pendientes
 from modulos.productos.rutas import bp as productos
 from repositorio import RepositorioSQLite
 
@@ -20,7 +21,7 @@ def crear_app(ruta_db, *, demo=False):
 
         cargar_demo(repositorio)
     app.extensions["inventario"] = Inventario(repositorio)
-    for modulo in (panel, productos, movimientos):
+    for modulo in (panel, productos, movimientos, pendientes):
         app.register_blueprint(modulo)
 
     @app.before_request
@@ -36,7 +37,6 @@ def crear_app(ruta_db, *, demo=False):
     def carga_excesiva(_):
         return jsonify(error="Los datos del formulario superan el tamaño permitido."), 413
 
-    @app.get("/pendientes")
     @app.get("/reposicion")
     @app.get("/reporte")
     def modulo_en_preparacion():

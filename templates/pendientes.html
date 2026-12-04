@@ -1,0 +1,170 @@
+{% set atrasados = datos.pedidos | selectattr('estado', 'equalto', 'Retrasado') | list %}
+{% set recibidos = datos.pedidos | selectattr('estado', 'equalto', 'Recibido') | list %}
+{% set abiertos = datos.pedidos | rejectattr('estado', 'equalto', 'Recibido') | list %}
+{% set visibles = {'todos': abiertos, 'retrasados': atrasados, 'recibidos': recibidos}[datos.filtro] %}
+{% set colores = {'En camino': 'cyan', 'Retrasado': 'red', 'Recibido': 'green'} %}
+{% set iconos = {'Filamentos': '◉', 'Resinas': '▣', 'Impresoras': '▤', 'Accesorios': '◆', 'Repuestos': '◇'} %}
+{% set meses = ('ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic') %}
+
+{% macro producto(pedido) %}
+    <div class="product-item">
+        <span class="product-icon {{ colores[pedido.estado] }}" aria-hidden="true">{{ iconos.get(pedido.categoria, '◇') }}</span>
+        <div>
+            <strong>{{ pedido.nombre }}</strong>
+            <small>PED-{{ '%04d' % pedido.numero }}{% if pedido.proveedor %} · {{ pedido.proveedor }}{% endif %}</small>
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro fecha(pedido) %}
+    {% if pedido.llegada %}
+    <time datetime="{{ pedido.llegada }}"{% if pedido.estado == 'Retrasado' %} class="danger"{% endif %}>
+        {{ pedido.llegada[8:] | int }} {{ meses[(pedido.llegada[5:7] | int) - 1] }}{% if pedido.llegada[:4] != datos.hoy[:4] %} {{ pedido.llegada[:4] }}{% endif %}
+    </time>
+    {% else %}
+    <span class="muted">Sin fecha</span>
+    {% endif %}
+{% endmacro %}
+
+{% macro avance(pedido) %}
+    <div class="pedido-avance">
+        <small>{{ pedido.cantidad_recibida }} de {{ pedido.cantidad_total }} recibidas · {{ pedido.cantidad_pendiente }} faltan</small>
+        <progress class="{{ colores[pedido.estado] }}" max="{{ pedido.cantidad_total }}" value="{{ pedido.cantidad_recibida }}"
+                  aria-label="Avance del pedido {{ pedido.numero }}"></progress>
+    </div>
+{% endmacro %}
+
+{% macro estado(pedido) %}
+    <span class="badge {{ colores[pedido.estado] }}">{{ pedido.estado }}</span>
+{% endmacro %}
+
+{% macro recibir(pedido) %}
+    {% if pedido.cantidad_pendiente > 0 %}
+    <button type="button" class="btn" data-recibir="{{ pedido.numero }}">Recibir</button>
+    {% endif %}
+{% endmacro %}
+
+<div class="page-head pendientes-encabezado">
+    <div>
+        <h1><span class="pendientes-escritorio">Pedidos pendientes de recepción</span><span class="pendientes-movil">Por llegar</span></h1>
+        <p id="pendientes-indicadores">{{ datos.pedidos_abiertos }} pedidos abiertos · {{ datos.unidades_en_camino }} unidades en camino</p>
+    </div>
+    <div class="actions">
+        <a class="btn" href="{{ url_for('pendientes.exportar') }}">↓ Exportar</a>
+        <button type="button" class="btn primary" id="abrir-anotar-pedido">＋ Anotar pedido</button>
+    </div>
+</div>
+
+{% if datos.mensaje %}
+<p class="pendientes-aviso pendientes-confirmacion" role="status">{{ datos.mensaje }}</p>
+{% endif %}
+
+<p class="pendientes-aviso">
+    <span aria-hidden="true">ⓘ</span>
+    Al confirmar una llegada, las unidades suben al stock físico y se descuentan de lo pendiente, así se cuentan una sola vez.
+</p>
+
+<nav class="pendientes-filtros" aria-label="Filtrar pedidos">
+    {% for clave, etiqueta, cantidad in (
+        ('todos', 'Todos', abiertos | length),
+        ('retrasados', 'Retrasados', atrasados | length),
+        ('recibidos', 'Recibidos', recibidos | length)
+    ) %}
+    <a class="btn" href="{{ url_for('pendientes.pendientes', estado=clave) }}"
+        {% if datos.filtro == clave %}aria-current="page"{% endif %}>
+        {{ etiqueta }} <span>{{ cantidad }}</span>
+    </a>
+    {% endfor %}
+</nav>
+
+{% if visibles %}
+<div class="card table-scroll pendientes-escritorio" id="tabla-pedidos">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th scope="col">Producto y pedido</th>
+                <th scope="col">Avance</th>
+                <th scope="col">Llegada</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pedido in visibles %}
+            <tr data-pedido="{{ pedido.numero }}">
+                <td>{{ producto(pedido) }}</td>
+                <td>{{ avance(pedido) }}</td>
+                <td>{{ fecha(pedido) }}</td>
+                <td>{{ estado(pedido) }}</td>
+                <td>{{ recibir(pedido) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<ul class="pendientes-tarjetas pendientes-movil" aria-label="Pedidos">
+    {% for pedido in visibles %}
+    <li class="card pendientes-tarjeta" data-pedido="{{ pedido.numero }}">
+        <div class="pendientes-tarjeta-cabecera">
+            {{ producto(pedido) }}
+            {{ estado(pedido) }}
+        </div>
+        {{ avance(pedido) }}
+        <div class="pendientes-tarjeta-fecha"><small>Llegada: {{ fecha(pedido) }}</small></div>
+        {{ recibir(pedido) }}
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<div class="card empty">
+    {% if datos.filtro == 'retrasados' %}No hay pedidos retrasados.
+    {% elif datos.filtro == 'recibidos' %}Aún no hay pedidos recibidos.
+    {% else %}No hay pedidos pendientes de recepción.{% endif %}
+</div>
+{% endif %}
+
+<dialog class="card anotar-pedido-modal" id="anotar-pedido" aria-labelledby="titulo-anotar-pedido">
+    <div class="modal-recepcion-encabezado">
+        <div>
+            <h2 id="titulo-anotar-pedido">Anotar pedido</h2>
+            <p class="muted">Las unidades quedan en camino hasta que confirmes su recepción.</p>
+        </div>
+        <button type="button" class="plain modal-cerrar" data-cerrar-alta aria-label="Cerrar ventana de alta">×</button>
+    </div>
+    {% if datos.productos %}
+    <form id="form-anotar-pedido" novalidate>
+        <div class="anotar-pedido-campos">
+            <label class="pedido-campo-completo">Producto <em>*</em>
+                <select name="codigo_producto" required autofocus>
+                    <option value="">Selecciona un producto</option>
+                    {% for p in datos.productos %}<option value="{{ p.codigo }}">{{ p.nombre }} · {{ p.codigo }}</option>{% endfor %}
+                </select>
+                <span class="field-error" data-error="codigo_producto" aria-live="polite"></span>
+            </label>
+            <label>Cantidad solicitada <em>*</em>
+                <span class="unit-input"><input name="cantidad" type="number" min="1" step="1" inputmode="numeric" required><span>uds</span></span>
+                <span class="field-error" data-error="cantidad" aria-live="polite"></span>
+            </label>
+            <label>Fecha prevista de llegada
+                <input name="llegada" type="date">
+                <span class="field-error" data-error="llegada" aria-live="polite"></span>
+            </label>
+            <label class="pedido-campo-completo">Proveedor
+                <input name="proveedor" type="text" maxlength="120" placeholder="Ej. Proveedor Andino">
+                <span class="field-error" data-error="proveedor" aria-live="polite"></span>
+            </label>
+        </div>
+        <p class="field-error" id="error-alta-pedido" role="alert" hidden></p>
+        <div class="modal-recepcion-acciones">
+            <button type="button" class="btn" data-cerrar-alta>Cancelar</button>
+            <button type="submit" class="btn primary">Guardar pedido</button>
+        </div>
+    </form>
+    {% else %}
+    <p class="empty">Registra un producto antes de anotar un pedido.</p>
+    <div class="modal-recepcion-acciones"><a class="btn primary" href="/productos/nuevo">Nuevo producto</a></div>
+    {% endif %}
+</dialog>
+
+{% include "pendientes-recepcion.html" %}

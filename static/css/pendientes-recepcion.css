@@ -1,0 +1,130 @@
+.modal-recepcion-fondo {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: rgba(17, 28, 45, .52);
+    overflow-y: auto;
+}
+
+.modal-recepcion-caja {
+    width: min(100%, 460px);
+    padding: 20px;
+    box-shadow: 0 18px 42px rgba(17, 28, 45, .22);
+}
+
+.modal-recepcion-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.modal-recepcion-encabezado p {
+    margin-top: 2px;
+    font-size: 12px;
+}
+
+.modal-cerrar {
+    font-size: 16px;
+    color: var(--muted);
+    line-height: 1;
+    padding: 4px 6px;
+}
+
+.recepcion-producto-caja {
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #f8f9fc;
+    margin-bottom: 12px;
+}
+
+.recepcion-resumen {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.recepcion-resumen > div {
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface);
+    text-align: center;
+}
+
+.recepcion-resumen strong {
+    display: block;
+    margin-top: 2px;
+    font-size: 14px;
+}
+
+.recepcion-cantidad-linea {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 40px auto;
+    align-items: center;
+    gap: 8px;
+    margin-top: 5px;
+}
+
+.recepcion-paso {
+    padding: 0;
+    min-height: 40px;
+    font-size: 17px;
+}
+
+.recepcion-previa {
+    margin-top: 14px;
+    padding: 12px 13px;
+    border-radius: 10px;
+    background: var(--blue-light);
+    display: grid;
+    gap: 7px;
+    font-size: 13px;
+}
+
+.recepcion-previa-fila {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.modal-recepcion-acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    margin-top: 18px;
+}
+
+@media (max-width: 720px) {
+    .modal-recepcion-fondo {
+        padding: 12px;
+        align-items: end;
+    }
+
+    .modal-recepcion-caja {
+        width: 100%;
+        padding: 16px 14px;
+        max-height: calc(100dvh - 24px);
+        overflow-y: auto;
+    }
+
+    .recepcion-resumen {
+        gap: 6px;
+    }
+
+    .recepcion-resumen > div {
+        padding: 8px 6px;
+    }
+
+    .modal-recepcion-acciones {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+}
