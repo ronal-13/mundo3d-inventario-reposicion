@@ -20,14 +20,28 @@ COLUMNAS = (
 )
 
 
-def _filtrar(filas, categoria="", estado=""):
-    categoria = categoria.strip().casefold()
-    estado = estado.strip().casefold()
+def _filtros_activos():
+    return {campo: request.args.get(campo, "").strip() for campo in ("categoria", "estado")}
+
+
+def _filtrar(filas, filtros):
+    categoria = filtros["categoria"].casefold()
+    estado = filtros["estado"].casefold()
     return [
         fila for fila in filas
         if (not categoria or fila["categoria"].casefold() == categoria)
         and (not estado or fila["estado"].casefold() == estado)
     ]
+
+
+def _opciones(filas, campo, seleccion):
+    opciones = {}
+    for fila in filas:
+        valor = fila[campo]
+        opciones.setdefault(valor.casefold(), valor)
+    if seleccion:
+        opciones.setdefault(seleccion.casefold(), seleccion)
+    return sorted(opciones.values(), key=str.casefold)
 
 
 def _resumen(filas):
@@ -44,12 +58,16 @@ def reporte():
     consulta = ahora_local()
     estado = inventario_actual().estado_inventario(consulta.date())
     filas, _, _ = estado
+    filtros = _filtros_activos()
+    visibles = _filtrar(filas, filtros)
     datos = {
-        "filas": filas,
-        "categorias": sorted({f["categoria"] for f in filas}, key=str.casefold),
-        "estados": sorted({f["estado"] for f in filas}, key=str.casefold),
+        "filas": visibles,
+        "filtros": filtros,
+        "categorias": _opciones(filas, "categoria", filtros["categoria"]),
+        "estados": _opciones(filas, "estado", filtros["estado"]),
         "resumen": _resumen(filas),
-        "consulta": consulta.isoformat(timespec="minutes"),
+        "totales_visibles": _resumen(visibles),
+        "consulta": consulta.date().isoformat(),
         "fecha_consulta": consulta.strftime("%d/%m/%Y"),
     }
     return mostrar_vista(
@@ -60,7 +78,7 @@ def reporte():
 @bp.get("/reporte/exportar")
 def exportar():
     filas = inventario_actual().reporte_consolidado()
-    filtradas = _filtrar(filas, request.args.get("categoria", ""), request.args.get("estado", ""))
+    filtradas = _filtrar(filas, _filtros_activos())
     return descargar_csv(
         "reporte-inventario", [titulo for _, titulo in COLUMNAS],
         ([fila[campo] for campo, _ in COLUMNAS] for fila in filtradas),

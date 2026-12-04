@@ -4,7 +4,6 @@ from flask import Flask, jsonify, request
 
 from inventario import Inventario
 from modelos import ErrorInventario
-from modulos import mostrar_vista
 from modulos.movimientos.rutas import bp as movimientos
 from modulos.panel.rutas import bp as panel
 from modulos.pendientes.rutas import bp as pendientes
@@ -38,6 +37,5 @@ def crear_app(ruta_db, *, demo=False):
     @app.errorhandler(413)
     def carga_excesiva(_):
         return jsonify(error="Los datos del formulario superan el tamaño permitido."), 413
-
 
     return app

@@ -1,51 +1,75 @@
 <div class="page-head reporte-head">
     <div>
         <h1 id="titulo-reporte">Reporte de inventario</h1>
-        <p>Resumen consolidado de existencias, pedidos y necesidades de reposición.</p>
-        <small class="reporte-fecha">Consulta al {{ datos.fecha_consulta }}</small>
+        <p>Existencias, pedidos en camino y reposición sugerida en una sola lista.</p>
     </div>
     <div class="actions reporte-actions">
-        <button type="button" class="btn" id="imprimir-reporte">Imprimir</button>
-        <a class="btn primary" id="exportar-reporte" href="{{ url_for('reporte.exportar') }}">↓ Exportar CSV</a>
+        <button type="button" class="btn" id="imprimir-reporte"><span aria-hidden="true">▣</span> Imprimir</button>
+        <a class="btn primary" id="exportar-reporte" href="{{ url_for('reporte.exportar', **datos.filtros) }}">↓ Exportar CSV</a>
     </div>
 </div>
 
-<section class="reporte-filtros card" aria-label="Filtros del reporte">
-    <label>Categoría
-        <select id="filtro-categoria">
-            <option value="">Todas</option>
-            {% for categoria in datos.categorias %}<option value="{{ categoria }}">{{ categoria }}</option>{% endfor %}
+<div class="reporte-controles">
+    <form id="filtros-reporte" class="reporte-filtros" action="{{ url_for('reporte.reporte') }}"
+          autocomplete="off" aria-label="Filtros del reporte">
+        <select id="filtro-categoria" name="categoria" aria-label="Categoría">
+            <option value="">Categoría · Todas</option>
+            {% for categoria in datos.categorias %}
+                <option value="{{ categoria }}"{% if categoria.casefold() == datos.filtros.categoria.casefold() %} selected{% endif %}>Categoría · {{ categoria }}</option>
+            {% endfor %}
         </select>
-    </label>
-    <label>Estado
-        <select id="filtro-estado">
-            <option value="">Todos</option>
-            {% for estado in datos.estados %}<option value="{{ estado }}">{{ estado }}</option>{% endfor %}
+        <select id="filtro-estado" name="estado" aria-label="Estado">
+            <option value="">Estado · Todos</option>
+            {% for estado in datos.estados %}
+                <option value="{{ estado }}"{% if estado.casefold() == datos.filtros.estado.casefold() %} selected{% endif %}>Estado · {{ estado }}</option>
+            {% endfor %}
         </select>
-    </label>
-    <button type="button" class="plain text-link" id="limpiar-filtros">Limpiar filtros</button>
-</section>
+    </form>
+    <time class="reporte-fecha" datetime="{{ datos.consulta }}">Al {{ datos.fecha_consulta }}</time>
+    {% if datos.filtros.categoria or datos.filtros.estado %}
+        <a class="text-link reporte-limpiar" id="limpiar-filtros" href="{{ url_for('reporte.reporte') }}">Limpiar filtros</a>
+    {% endif %}
+</div>
+<p class="reporte-filtros-impresion">
+    Categoría: {{ datos.filtros.categoria or 'Todas' }} · Estado: {{ datos.filtros.estado or 'Todos' }}
+</p>
 
 <section class="reporte-metricas" aria-label="Totales generales del inventario">
-    <article class="card reporte-metrica"><span>Unidades en almacén</span><strong id="total-fisico">{{ datos.resumen.fisico }}</strong><small>Stock físico actual</small></article>
-    <article class="card reporte-metrica"><span>En camino</span><strong id="total-pendiente">{{ datos.resumen.pendiente }}</strong><small>Pedidos pendientes</small></article>
-    <article class="card reporte-metrica"><span>Tendrás en total</span><strong id="total-proyectado">{{ datos.resumen.proyectado }}</strong><small>Físico + en camino</small></article>
-    <article class="card reporte-metrica"><span>Sugerido pedir</span><strong id="total-pedir">{{ datos.resumen.pedir }}</strong><small>Unidades recomendadas</small></article>
+    <article class="card reporte-metrica"><span>Unidades en almacén</span><strong id="total-fisico">{{ datos.resumen.fisico }}</strong></article>
+    <article class="card reporte-metrica"><span>En camino</span><strong id="total-pendiente">{{ datos.resumen.pendiente }}</strong></article>
+    <article class="card reporte-metrica"><span>Tendrás en total</span><strong id="total-proyectado">{{ datos.resumen.proyectado }}</strong></article>
+    <article class="card reporte-metrica"><span>Sugerido pedir</span><strong id="total-pedir">{{ datos.resumen.pedir }}</strong></article>
 </section>
 
 <section class="card reporte-tabla-contenedor">
-    <div class="reporte-tabla-titulo"><div><h2>Inventario consolidado</h2><p id="cantidad-visible" aria-live="polite">{{ datos.filas|length }} productos</p></div></div>
-    <div class="table-scroll">
+    <div class="table-scroll" role="region" aria-label="Inventario consolidado" tabindex="0">
         <table class="data-table reporte-tabla">
             <thead><tr>
-                <th scope="col">Producto</th><th scope="col">Categoría</th>
+                <th scope="col">Producto</th>
                 <th scope="col" class="num">Almacén</th><th scope="col" class="num">En camino</th>
-                <th scope="col" class="num">Proyectado</th><th scope="col" class="num">Ventas/mes</th>
+                <th scope="col" class="num">Tendrás</th><th scope="col" class="num">Ventas/mes</th>
                 <th scope="col" class="num">Objetivo</th><th scope="col" class="num">Pedir</th><th scope="col">Estado</th>
             </tr></thead>
             <tbody id="filas-reporte"></tbody>
-            <tfoot><tr><th colspan="2">Totales visibles</th><th class="num" id="pie-fisico">0</th><th class="num" id="pie-pendiente">0</th><th class="num" id="pie-proyectado">0</th><th class="num">—</th><th class="num">—</th><th class="num" id="pie-pedir">0</th><th></th></tr></tfoot>
+            <tfoot><tr>
+                <th scope="row" id="cantidad-visible">
+                    {% if datos.filas|length == 1 %}Total de 1 producto mostrado
+                    {% else %}Totales de {{ datos.filas|length }} productos mostrados{% endif %}
+                </th>
+                <td class="num" id="pie-fisico">{{ datos.totales_visibles.fisico }}</td>
+                <td class="num" id="pie-pendiente">{{ datos.totales_visibles.pendiente }}</td>
+                <td class="num" id="pie-proyectado">{{ datos.totales_visibles.proyectado }}</td>
+                <td class="num">—</td><td class="num">—</td>
+                <td class="num reporte-pedir" id="pie-pedir">{{ datos.totales_visibles.pedir }}</td><td></td>
+            </tr></tfoot>
         </table>
     </div>
-    <div class="empty" id="reporte-vacio" hidden>No hay productos que coincidan con los filtros seleccionados.</div>
+    {% if not datos.filas %}
+        <div class="empty" id="reporte-vacio">No hay productos que coincidan con los filtros seleccionados.</div>
+    {% endif %}
 </section>
+<p class="reporte-formula">
+    <span aria-hidden="true">ⓘ</span>
+    Tendrás = almacén + en camino. Objetivo = ventas por mes × meses de cobertura del producto.
+    Pedir = objetivo − tendrás, con un mínimo de cero y redondeo hacia arriba.
+</p>
