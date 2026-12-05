@@ -61,6 +61,7 @@ Get-ChildItem .\datos\*.sqlite3
 | `templates/`, `static/css/` y `static/js/modulos/` | HTML, estilos y JavaScript por pantalla. `base.html`, `base.css` y `base.js` comparten el diseño y las utilidades. |
 | [`demo.py`](demo.py) y `test_*.py` | Datos ficticios y pruebas automatizadas. |
 | [`docs/`](docs/modulos-implementados.md) | Archivos asignados a cada integrante, conexión al backend, SQL y criterios de los mockups. |
+| [`docs/trello-tf.md`](docs/trello-tf.md) | Estructura lista para reconstruir el tablero Trello del TF/TB2, tarjetas, responsables, HU, pruebas y evidencias. |
 
 Las pantallas comparten el mismo stock en SQLite. Movimientos modifica el físico. Un pedido registrado añade unidades en camino, y al recibirlo esas unidades pasan al físico. Productos, Panel, Reposición y Reporte leen los cálculos del mismo servicio, así el proyectado y la sugerencia coinciden entre vistas.
 
